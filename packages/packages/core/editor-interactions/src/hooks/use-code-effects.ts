@@ -9,14 +9,16 @@ import {
 
 const codeEffectsQueryKey = ( documentId?: number ) => [ 'code-effects', documentId ?? 'global' ];
 
+const normalizeCodeEffectsList = ( response: Awaited< ReturnType< typeof codeEffectsApiClient.all > > ): CodeEffectEntity[] => {
+	const items = response.data?.data;
+
+	return Array.isArray( items ) ? items : [];
+};
+
 export const useCodeEffects = ( documentId?: number ) => {
 	const query = useQuery( {
 		queryKey: codeEffectsQueryKey( documentId ),
-		queryFn: async () => {
-			const response = await codeEffectsApiClient.all( documentId );
-
-			return response.data;
-		},
+		queryFn: async () => normalizeCodeEffectsList( await codeEffectsApiClient.all( documentId ) ),
 	} );
 
 	return {
